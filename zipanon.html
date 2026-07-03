@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZipAnon • Anonymous Local NSFW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Playfair+Display:wght@700&amp;display=swap');
+        
+        :root {
+            --primary: #e11d48;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Playfair Display', Georgia, serif;
+            letter-spacing: -1px;
+        }
+
+        .nsfw-gradient {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+        }
+
+        .post-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .nav-active {
+            color: #e11d48;
+            border-bottom: 2px solid #e11d48;
+        }
+
+        .modal {
+            animation: modalPop 0.2s ease-out forwards;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .feed-container {
+            scrollbar-width: thin;
+            scrollbar-color: #4b5563 #1f2937;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            padding: 0.1rem 0.5rem;
+            border-radius: 9999px;
+            background-color: #374151;
+            color: #d1d5db;
+        }
+
+        .nsfw-badge {
+            background: linear-gradient(to right, #e11d48, #be123c);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.05rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        .anonymous-avatar {
+            background: linear-gradient(45deg, #374151, #1f2937);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .sensual-bg {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(225, 29, 72, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(190, 18, 60, 0.06) 0%, transparent 50%);
+        }
+
+        .post-content {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .metric {
+            transition: all 0.2s ease;
+        }
+
+        .section-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #f3e8ff;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <!-- Age Gate Modal -->
+    <div id="age-gate" class="fixed inset-0 bg-black/90 flex items-center justify-center z-[100]">
+        <div class="max-w-md w-full mx-4 bg-zinc-900 border border-zinc-800 rounded-2xl p-8 text-center">
+            <div class="flex justify-center mb-6">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-rose-600 to-red-700 flex items-center justify-center">
+                    <i class="fa-solid fa-exclamation-triangle text-4xl text-white"></i>
+                </div>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">18+ Only</h1>
+            <p class="text-zinc-400 mb-6">ZipAnon is an adults-only platform for anonymous, location-based adult content. By continuing, you confirm you are at least 18 years old and consent to viewing explicit material.</p>
+            
+            <div class="space-y-3">
+                <button onclick="enterPlatform()" 
+                        class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 transition-colors rounded-xl font-semibold text-lg flex items-center justify-center gap-x-2">
+                    <i class="fa-solid fa-check mr-2"></i> 
+                    I am 18+ and agree
+                </button>
+                <button onclick="window.location.href='https://www.google.com'" 
+                        class="w-full py-3 text-zinc-400 hover:text-zinc-300 transition-colors text-sm">
+                    I am under 18 — Leave site
+                </button>
+            </div>
+            <p class="text-[10px] text-zinc-500 mt-6">This is a prototype demonstration. No real accounts or data are stored permanently.</p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="hidden min-h-screen">
+        <!-- Top Navigation -->
+        <nav class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-50">
+            <div class="max-w-screen-xl mx-auto">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-x-3">
+                        <!-- Logo -->
+                        <div class="flex items-center gap-x-2.5">
+                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 via-red-600 to-pink-600 flex items-center justify-center shadow-lg">
+                                <i class="fa-solid fa-lock text-white text-2xl"></i>
+                            </div>
+                            <div>
+                                <span class="logo-font text-3xl font-bold tracking-tighter">ZipAnon</span>
+                                <span class="text-[10px] text-rose-500 font-mono tracking-[3px] block -mt-1">LOCAL • ANONYMOUS • EXPLICIT</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zip Code Control -->
+                    <div class="flex items-center gap-x-3 bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-1.5">
+                        <div class="flex items-center gap-x-2">
+                            <i class="fa-solid fa-map-marker-alt text-rose-500"></i>
+                            <div>
+                                <div class="text-xs text-zinc-500">YOUR ZIP</div>
+                                <div id="current-zip-display" class="font-mono font-bold text-xl tracking-tighter text-white">— — — — —</div>
+                            </div>
+                        </div>
+                        <button onclick="showZipModal()" 
+                                class="px-4 py-1.5 text-sm bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-900 transition-colors rounded-xl flex items-center gap-x-2 text-white">
+                            <i class="fa-solid fa-edit text-xs"></i>
+                            <span class="font-medium">Change</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-x-2">
+                        <!-- Online in zip -->
+                        <div class="hidden md:flex items-center gap-x-2 px-3 py-1.5 bg-zinc-950 border border-zinc-800 rounded-2xl text-sm">
+                            <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                            <span id="online-count" class="font-medium">124</span>
+                            <span class="text-zinc-400 text-xs">online nearby</span>
+                        </div>
+                        
+                        <!-- Anonymous identity -->
+                        <div class="flex items-center gap-x-2 px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-2xl">
+                            <div class="anonymous-avatar w-8 h-8 rounded-xl text-xs font-bold" id="user-avatar">A7</div>
+                            <div class="text-sm">
+                                <div class="font-medium text-zinc-300">Anonymous</div>
+                                <div class="text-[10px] text-emerald-400">Verified in zip</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Secondary Nav / Tabs -->
+        <div class="max-w-screen-xl mx-auto px-6 pt-4">
+            <div class="flex items-center justify-between border-b border-zinc-800">
+                <div class="flex gap-x-1" id="nav-tabs">
+                    <button onclick="switchTab('feed')" id="tab-feed"
+                            class="nav-tab px-6 py-3 font-medium flex items-center gap-x-2 text-sm border-b-2 border-rose-600 text-white">
+                        <i class="fa-solid fa-home"></i>
+                        <span>Discover</span>
+                    </button>
+                    <button onclick="switchTab('post')" id="tab-post"
+                            class="nav-tab px-6 py-3 font-medium flex items-center gap-x-2 text-sm text-zinc-400 hover:text-zinc-200 transition-colors">
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span>Post New</span>
+                    </button>
+                    <button onclick="switchTab('activity')" id="tab-activity"
+                            class="nav-tab px-6 py-3 font-medium flex items-center gap-x-2 text-sm text-zinc-400 hover:text-zinc-200 transition-colors">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>My Activity</span>
+                    </button>
+                    <button onclick="switchTab('search')" id="tab-search"
+                            class="nav-tab px-6 py-3 font-medium flex items-center gap-x-2 text-sm text-zinc-400 hover:text-zinc-200 transition-colors">
+                        <i class="fa-solid fa-search"></i>
+                        <span>Search</span>
+                    </button>
+                    <button onclick="switchTab('premium')" id="tab-premium"
+                            class="nav-tab px-6 py-3 font-medium flex items-center gap-x-2 text-sm text-amber-400 hover:text-amber-300 transition-colors">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>Premium</span>
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-x-2 text-sm">
+                    <div class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center gap-x-1.5 text-xs">
+                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        <span class="text-emerald-400 font-medium">End-to-end anonymous</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="max-w-screen-xl mx-auto px-6 pt-6 pb-12">
+            
+            <!-- FEED TAB -->
+            <div id="content-feed">
+                <div class="flex items-end justify-between mb-5">
+                    <div>
+                        <h2 class="section-header flex items-center gap-x-3">
+                            <span>Hot in your zip code</span> 
+                            <span id="feed-zip-badge" class="font-mono text-xs px-3 py-0.5 bg-zinc-800 rounded-full text-rose-400"></span>
+                        </h2>
+                        <p class="text-zinc-400 text-sm">Posts visible only to people in the same zip code • Sorted by recency &amp; heat</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-x-2">
+                        <!-- Sort -->
+                        <select id="sort-select" onchange="renderFeed()" class="bg-zinc-900 border border-zinc-700 text-sm rounded-xl px-4 py-2 focus:outline-none focus:border-rose-600">
+                            <option value="newest">Newest first</option>
+                            <option value="hottest">Hottest (most liked)</option>
+                            <option value="discussed">Most discussed</option>
+                        </select>
+                        
+                        <button onclick="refreshFeed()" class="flex items-center gap-x-2 px-4 py-2 text-sm bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-xl transition-colors">
+                            <i class="fa-solid fa-sync-alt"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats bar -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                        <div class="text-xs text-zinc-400">POSTS IN YOUR ZIP</div>
+                        <div id="zip-post-count" class="text-4xl font-bold text-white mt-1 font-mono">—</div>
+                    </div>
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                        <div class="text-xs text-zinc-400">TOTAL LIKES TODAY</div>
+                        <div id="total-likes" class="text-4xl font-bold text-rose-400 mt-1 font-mono">—</div>
+                    </div>
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-zinc-400">YOUR POSTS</div>
+                            <div id="user-post-count" class="text-4xl font-bold text-white mt-1 font-mono">—</div>
+                        </div>
+                        <i class="fa-solid fa-user-edit text-3xl text-zinc-600"></i>
+                    </div>
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                        <div class="text-xs text-zinc-400">ACTIVE RIGHT NOW</div>
+                        <div class="flex items-baseline gap-x-1 mt-1">
+                            <div id="active-now" class="text-4xl font-bold text-emerald-400 font-mono">—</div>
+                            <div class="text-xs text-emerald-400">in zip</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed Posts -->
+                <div id="feed-posts" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5 feed-container">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button onclick="loadMorePosts()" class="px-8 py-3 text-sm border border-zinc-700 hover:bg-zinc-900 transition-colors rounded-2xl flex items-center gap-x-2 mx-auto">
+                        <span>Load more posts</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                    <p class="text-[10px] text-zinc-500 mt-3">Only posts from your current zip code are shown</p>
+                </div>
+            </div>
+
+            <!-- POST NEW TAB -->
+            <div id="content-post" class="hidden max-w-2xl mx-auto">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold">Post Anonymously</h2>
+                        <p class="text-zinc-400 mt-2">Your post will only be visible to people who set the exact same zip code. No accounts, no traces.</p>
+                    </div>
+
+                    <form id="post-form" onsubmit="submitPost(event)">
+                        <!-- Zip confirmation -->
+                        <div class="mb-6 p-4 bg-zinc-950 border border-zinc-700 rounded-2xl">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="uppercase tracking-widest text-xs text-zinc-400">Posting to zip code</div>
+                                    <div id="post-zip-display" class="font-mono text-4xl font-bold text-white"></div>
+                                </div>
+                                <div>
+                                    <span class="nsfw-badge px-3 py-1 text-xs">NSFW ALLOWED</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Title -->
+                            <div>
+                                <label class="block text-sm font-medium mb-1.5 text-zinc-300">Title <span class="text-rose-500">*</span></label>
+                                <input type="text" id="post-title" required maxlength="120"
+                                       class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-600 transition-colors rounded-2xl px-5 py-3.5 text-lg placeholder:text-zinc-500"
+                                       placeholder="Something seductive or wild...">
+                            </div>
+
+                            <!-- Body -->
+                            <div>
+                                <label class="block text-sm font-medium mb-1.5 text-zinc-300">Description / Story <span class="text-rose-500">*</span></label>
+                                <textarea id="post-body" required rows="6" maxlength="2000"
+                                          class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-600 transition-colors rounded-3xl px-5 py-4 text-base placeholder:text-zinc-500 resize-y"
+                                          placeholder="Describe your fantasy, experience, or what you're looking for... Be as explicit as you want."></textarea>
+                                <div class="text-right text-xs text-zinc-500 mt-1"><span id="char-count">0</span>/2000</div>
+                            </div>
+
+                            <!-- Media Upload -->
+                            <div>
+                                <label class="block text-sm font-medium mb-1.5 text-zinc-300">Add Media (optional)</label>
+                                <div class="border border-dashed border-zinc-700 hover:border-zinc-600 transition-colors rounded-3xl p-6 text-center bg-zinc-950" id="media-dropzone">
+                                    <input type="file" id="media-input" accept="image/*" class="hidden" onchange="handleMediaUpload(event)">
+                                    <div onclick="document.getElementById('media-input').click()" class="cursor-pointer">
+                                        <i class="fa-solid fa-image text-3xl text-zinc-500 mb-3"></i>
+                                        <p class="text-sm">Drop image here or <span class="text-rose-400 font-medium">click to upload</span></p>
+                                        <p class="text-[10px] text-zinc-500 mt-1">JPG, PNG • Max 4MB • Will be stored locally in demo</p>
+                                    </div>
+                                    <div id="media-preview" class="hidden mt-4">
+                                        <img id="preview-img" class="mx-auto max-h-52 rounded-2xl shadow-inner border border-zinc-700">
+                                        <button type="button" onclick="removeMedia()" class="mt-3 text-xs text-rose-400 hover:text-rose-300 flex items-center gap-x-1 mx-auto">
+                                            <i class="fa-solid fa-times"></i> Remove image
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tags -->
+                            <div>
+                                <label class="block text-sm font-medium mb-2 text-zinc-300">Tags (select or type)</label>
+                                <div class="flex flex-wrap gap-2 mb-3" id="selected-tags"></div>
+                                
+                                <div class="flex gap-2">
+                                    <input type="text" id="tag-input" placeholder="Add tag e.g. milf, public, creampie" 
+                                           class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-rose-600 rounded-2xl px-4 py-2 text-sm"
+                                           onkeydown="if (event.key === 'Enter') { addTag(); event.preventDefault(); }">
+                                    <button type="button" onclick="addTag()" 
+                                            class="px-5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl text-sm font-medium">Add</button>
+                                </div>
+                                
+                                <div class="flex flex-wrap gap-1.5 mt-3">
+                                    <div onclick="quickAddTag(this)" class="cursor-pointer tag hover:bg-zinc-600">#fantasy</div>
+                                    <div onclick="quickAddTag(this)" class="cursor-pointer tag hover:bg-zinc-600">#public</div>
+                                    <div onclick="quickAddTag(this)" class="cursor-pointer tag hover:bg-zinc-600">#milf</div>
+                                    <div onclick="quickAddTag(this)" class="cursor-pointer tag hover:bg-zinc-600">#creampie</div>
+                                    <div onclick="quickAddTag(this)" class="cursor-pointer tag hover:bg-zinc-600">#dom</div>
+                                    <div onclick="quickAddTag(this)" class="cursor-pointer tag hover:bg-zinc-600">#firsttime</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex gap-x-3">
+                            <button type="submit" 
+                                    class="flex-1 py-4 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 active:scale-[0.985] transition-all rounded-2xl font-semibold text-lg flex items-center justify-center gap-x-2 shadow-lg shadow-rose-950">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>POST ANONYMOUSLY</span>
+                            </button>
+                            
+                            <button type="button" onclick="clearPostForm()"
+                                    class="px-8 py-4 border border-zinc-700 hover:bg-zinc-800 transition-colors rounded-2xl font-medium">
+                                Clear
+                            </button>
+                        </div>
+                        
+                        <p class="text-center text-[10px] text-zinc-500 mt-4">Your identity stays completely hidden. Only zip code matching users can see this.</p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MY ACTIVITY TAB -->
+            <div id="content-activity" class="hidden max-w-3xl mx-auto">
+                <h2 class="section-header mb-5">Your Anonymous Activity</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                        <div class="text-xs uppercase tracking-widest text-zinc-400">Posts made in this zip</div>
+                        <div id="activity-post-count" class="text-6xl font-bold mt-3 font-mono text-white">0</div>
+                    </div>
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                        <div class="text-xs uppercase tracking-widest text-zinc-400">Total likes received</div>
+                        <div id="activity-likes-received" class="text-6xl font-bold mt-3 font-mono text-rose-400">0</div>
+                    </div>
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                        <div class="text-xs uppercase tracking-widest text-zinc-400">Comments left</div>
+                        <div id="activity-comments-made" class="text-6xl font-bold mt-3 font-mono text-white">0</div>
+                    </div>
+                </div>
+
+                <h3 class="font-semibold mb-4 flex items-center gap-x-2"><i class="fa-solid fa-history"></i> <span>Your recent posts in this zip</span></h3>
+                <div id="user-posts-list" class="space-y-4">
+                    <!-- Populated dynamically -->
+                </div>
+                
+                <div class="mt-8 p-5 bg-zinc-900 border border-zinc-700 rounded-2xl text-sm text-zinc-400">
+                    <strong class="text-white">Note:</strong> All activity is stored locally in your browser for this demo. In a real version, nothing would be tied to your identity or device permanently.
+                </div>
+            </div>
+
+            <!-- SEARCH TAB -->
+            <div id="content-search" class="hidden max-w-3xl mx-auto">
+                <div class="mb-6">
+                    <h2 class="section-header">Search within your zip</h2>
+                    <p class="text-sm text-zinc-400">Find posts by keyword, tag, or description</p>
+                </div>
+                
+                <div class="relative mb-6">
+                    <input type="text" id="search-input" placeholder="Search posts..." 
+                           onkeyup="if (event.key === 'Enter') performSearch()"
+                           class="w-full bg-zinc-900 border border-zinc-700 focus:border-rose-600 pl-12 py-4 rounded-3xl text-lg">
+                    <i class="fa-solid fa-search absolute left-5 top-5 text-zinc-400"></i>
+                    <button onclick="performSearch()" class="absolute right-3 top-3 px-6 py-2 bg-rose-600 hover:bg-rose-700 rounded-2xl text-sm font-medium">Search</button>
+                </div>
+                
+                <div id="search-results" class="space-y-4">
+                    <!-- Results populated here -->
+                </div>
+            </div>
+
+            <!-- PREMIUM / MONETIZATION TAB -->
+            <div id="content-premium" class="hidden max-w-3xl mx-auto">
+                <div class="bg-gradient-to-br from-amber-900/30 to-zinc-900 border border-amber-500/30 rounded-3xl p-8">
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center gap-x-2 px-4 py-1 bg-amber-500/10 text-amber-400 rounded-full text-sm font-medium mb-3">
+                            <i class="fa-solid fa-crown"></i> ZIPANON PREMIUM
+                        </div>
+                        <h2 class="text-4xl font-bold tracking-tight">Unlock the full experience</h2>
+                        <p class="text-zinc-400 mt-2">Support the platform + get exclusive local NSFW perks</p>
+                    </div>
+
+                    <!-- Pricing Tiers -->
+                    <div class="grid md:grid-cols-3 gap-5">
+                        <!-- Free Tier -->
+                        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl p-6">
+                            <div class="text-emerald-400 font-semibold mb-1">FREE</div>
+                            <div class="text-3xl font-bold mb-6">$0<span class="text-sm font-normal text-zinc-400">/mo</span></div>
+                            <ul class="space-y-3 text-sm mb-8">
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Unlimited browsing</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Basic posting</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Local feed</li>
+                                <li class="flex items-center gap-x-2 text-zinc-400"><i class="fa-solid fa-xmark"></i> No priority</li>
+                            </ul>
+                            <button onclick="alert('You are already on Free tier!')" class="w-full py-3 border border-zinc-600 rounded-2xl text-sm font-medium">Current Plan</button>
+                        </div>
+
+                        <!-- Pro Tier -->
+                        <div class="bg-gradient-to-br from-zinc-900 to-amber-900/40 border-2 border-amber-400 rounded-3xl p-6 relative">
+                            <div class="absolute -top-3 right-6 bg-amber-500 text-zinc-900 text-xs font-bold px-4 py-1 rounded-full">MOST POPULAR</div>
+                            <div class="text-amber-400 font-semibold mb-1">PRO</div>
+                            <div class="text-3xl font-bold mb-1">$9.99</div>
+                            <div class="text-sm text-amber-300/70 mb-6">/month • Cancel anytime</div>
+                            <ul class="space-y-3 text-sm mb-8">
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Unlimited posts</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Priority in feed</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Ad-free experience</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Private zip chats</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Custom avatar & badges</li>
+                            </ul>
+                            <button onclick="subscribe('Pro')" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-zinc-900 font-semibold rounded-2xl transition-colors">Subscribe • $9.99/mo</button>
+                        </div>
+
+                        <!-- VIP Tier -->
+                        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl p-6">
+                            <div class="text-rose-400 font-semibold mb-1">VIP</div>
+                            <div class="text-3xl font-bold mb-1">$24.99</div>
+                            <div class="text-sm text-rose-300/70 mb-6">/month</div>
+                            <ul class="space-y-3 text-sm mb-8">
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> All Pro features</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Featured posts boost</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Exclusive events</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Early access to new zips/features</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-emerald-400"></i> Dedicated support</li>
+                            </ul>
+                            <button onclick="subscribe('VIP')" class="w-full py-3 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold rounded-2xl transition-colors">Go VIP • $24.99/mo</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 text-center text-xs text-zinc-400">
+                        Payments processed securely via Stripe • Cancel anytime • Supports anonymous billing
+                        <div class="mt-4 text-amber-400 font-medium">Your support keeps ZipAnon private &amp; ad-light</div>
+                    </div>
+                </div>
+
+                <!-- Additional Monetization -->
+                <div class="mt-12">
+                    <h3 class="font-semibold mb-4">Other Ways to Earn</h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-zinc-900 border border-zinc-700 p-5 rounded-3xl">
+                            <div class="font-medium mb-1 flex items-center gap-x-2"><i class="fa-solid fa-gift"></i> Tips &amp; Gifts</div>
+                            <p class="text-zinc-400">Send/receive virtual gifts, tips, or private requests within your zip.</p>
+                            <button onclick="alert('Tip system coming soon in full version!')" class="mt-4 text-amber-400 text-xs">Try Demo Tip →</button>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-700 p-5 rounded-3xl">
+                            <div class="font-medium mb-1 flex items-center gap-x-2"><i class="fa-solid fa-store"></i> Affiliate Shop</div>
+                            <p class="text-zinc-400">Earn commissions on adult toys, cams, and gear linked from posts.</p>
+                            <button onclick="alert('Affiliate marketplace integrated in production app')" class="mt-4 text-amber-400 text-xs">Explore Shop →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Detail Modal -->
+    <div id="post-modal" onclick="if (event.target.id === 'post-modal') closePostModal()" class="hidden fixed inset-0 bg-black/70 z-[90] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 border border-zinc-700 max-w-2xl w-full rounded-3xl overflow-hidden modal max-h-[92vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="px-6 pt-5 pb-4 border-b border-zinc-700 flex justify-between items-start bg-zinc-950">
+                <div class="flex items-center gap-x-3">
+                    <div class="anonymous-avatar w-9 h-9 rounded-2xl text-sm" id="modal-avatar"></div>
+                    <div>
+                        <div class="font-semibold flex items-center gap-x-2" id="modal-username"></div>
+                        <div class="text-xs text-zinc-400 flex items-center gap-x-1.5">
+                            <span id="modal-zip"></span> 
+                            <span class="text-zinc-600">•</span> 
+                            <span id="modal-time"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-x-2">
+                    <button onclick="reportPostFromModal()" class="text-xs flex items-center gap-x-1 px-3 py-1 hover:bg-zinc-800 transition-colors rounded-xl text-rose-400">
+                        <i class="fa-solid fa-flag"></i> <span class="hidden md:inline">Report</span>
+                    </button>
+                    <button onclick="closePostModal()" class="w-9 h-9 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-2xl transition-colors">
+                        <i class="fa-solid fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6 overflow-auto flex-1" id="modal-content-area">
+                <h3 id="modal-title" class="text-2xl font-bold leading-tight mb-4"></h3>
+                
+                <div id="modal-media" class="mb-5 rounded-2xl overflow-hidden border border-zinc-700 hidden"></div>
+                
+                <div id="modal-body" class="post-content text-[15px] leading-relaxed text-zinc-200 mb-6"></div>
+                
+                <div id="modal-tags" class="flex flex-wrap gap-2 mb-6"></div>
+                
+                <!-- Engagement -->
+                <div class="flex items-center justify-between py-4 border-y border-zinc-700">
+                    <div class="flex items-center gap-x-6">
+                        <button onclick="likeFromModal()" class="flex items-center gap-x-2 text-lg group">
+                            <i class="fa-solid fa-heart text-2xl text-rose-500 group-active:scale-125 transition-transform" id="modal-heart"></i>
+                            <span id="modal-likes" class="font-mono font-semibold text-xl"></span>
+                        </button>
+                        
+                        <div class="flex items-center gap-x-2 text-lg">
+                            <i class="fa-solid fa-comment text-2xl text-zinc-400"></i>
+                            <span id="modal-comment-count" class="font-mono font-semibold text-xl"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-xs px-3 py-1 bg-zinc-800 rounded-full text-zinc-400">Only visible in this zip</div>
+                </div>
+                
+                <!-- Comments -->
+                <div class="mt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="font-semibold">Comments <span id="modal-comment-count-2" class="font-mono text-sm text-zinc-400"></span></div>
+                    </div>
+                    
+                    <div id="modal-comments-list" class="space-y-4 max-h-[280px] overflow-auto pr-2 mb-5 text-sm">
+                        <!-- Comments injected here -->
+                    </div>
+                    
+                    <div class="flex gap-x-3">
+                        <input type="text" id="modal-comment-input" placeholder="Add an anonymous comment..." 
+                               class="flex-1 bg-zinc-950 border border-zinc-700 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-rose-600"
+                               onkeydown="if (event.key === 'Enter') submitCommentFromModal()">
+                        <button onclick="submitCommentFromModal()" 
+                                class="px-6 py-3 bg-rose-600 hover:bg-rose-700 transition-colors rounded-2xl text-sm font-semibold">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zip Change Modal -->
+    <div id="zip-modal" onclick="if (event.target.id === 'zip-modal') hideZipModal()" class="hidden fixed inset-0 bg-black/70 z-[95] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 border border-zinc-700 rounded-3xl p-7 w-full max-w-md mx-4 modal">
+            <h3 class="text-2xl font-bold mb-1">Change your zip code</h3>
+            <p class="text-sm text-zinc-400 mb-6">You will only see and post content for people in this exact zip code.</p>
+            
+            <div class="mb-4">
+                <label class="text-xs uppercase tracking-widest text-zinc-400 block mb-1.5">ZIP CODE</label>
+                <input type="text" id="zip-input" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 80014"
+                       class="w-full font-mono text-4xl tracking-[6px] text-center bg-zinc-950 border border-zinc-700 focus:border-rose-600 py-4 rounded-2xl">
+            </div>
+            
+            <div class="flex gap-x-3">
+                <button onclick="setNewZip()" class="flex-1 py-3.5 bg-rose-600 hover:bg-rose-700 rounded-2xl font-semibold">Update Zip &amp; Refresh Feed</button>
+                <button onclick="hideZipModal()" class="flex-1 py-3.5 border border-zinc-600 hover:bg-zinc-800 rounded-2xl font-medium">Cancel</button>
+            </div>
+            
+            <p class="text-center text-[10px] mt-5 text-zinc-500">In a production app this could be verified via address or IP + confirmation.</p>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script
+        function initTailwind() {
+            document.documentElement.style.setProperty('--accent', '#e11d48');
+        }
+
+        // Global state
+        let posts = [];
+        let currentZip = '';
+        let currentUserId = '';
+        let currentTab = 'feed';
+        let currentMediaBase64 = null;
+        let currentMediaType = null;
+        let selectedTags = [];
+        let currentPostIdForModal = null;
+
+        // Load from localStorage
+        function loadState() {
+            const savedPosts = localStorage.getItem('zipanon_posts');
+            if (savedPosts) {
+                posts = JSON.parse(savedPosts);
+            }
+            
+            const savedZip = localStorage.getItem('zipanon_current_zip');
+            if (savedZip) {
+                currentZip = savedZip;
+            }
+            
+            const savedUser = localStorage.getItem('zipanon_user_id');
+            if (savedUser) {
+                currentUserId = savedUser;
+            } else {
+                currentUserId = 'user_' + Math.random().toString(36).substring(2, 10);
+                localStorage.setItem('zipanon_user_id', currentUserId);
+            }
+        }
+
+        // Save posts to localStorage
+        function savePosts() {
+            localStorage.setItem('zipanon_posts', JSON.stringify(posts));
+        }
+
+        // Seed demo data if empty
+        function seedDemoData() {
+            if (posts.length > 0) return;
+
+            const demoPosts = [
+                {
+                    id: 'p1',
+                    zip: '90210',
+                    title: 'Late night craving in Beverly Hills',
+                    body: 'Just got home from the club and I\'m still so turned on. Anyone else up and feeling naughty in 90210? I love being watched...',
+                    tags: ['#public', '#fantasy', '#milf'],
+                    timestamp: Date.now() - 1000 * 60 * 45,
+                    likes: 47,
+                    likedBy: [],
+                    comments: [
+                        { id: 'c1', body: 'Fuck yes... same here. Wish I could join.', timestamp: Date.now() - 1000 * 60 * 30, user: 'ShadowVixen92' },
+                        { id: 'c2', body: 'I\'m in the area. DM me if you want company.', timestamp: Date.now() - 1000 * 60 * 12, user: 'LocalStud' }
+                    ],
+                    media: null,
+                    userHash: 'A3K9'
+                },
+                {
+                    id: 'p2',
+                    zip: '10001',
+                    title: 'Hotel room in Manhattan — who wants to watch?',
+                    body: 'Staying at a high floor with floor-to-ceiling windows. Thinking about putting on a little show. 10001 only.',
+                    tags: ['#exhibition', '#hotel', '#nyc'],
+                    timestamp: Date.now() - 1000 * 60 * 120,
+                    likes: 89,
+                    likedBy: [],
+                    comments: [
+                        { id: 'c3', body: 'This sounds incredible. I\'m in midtown.', timestamp: Date.now() - 1000 * 60 * 80, user: 'NYCExplorer' }
+                    ],
+                    media: null,
+                    userHash: 'M7X2'
+                },
+                {
+                    id: 'p3',
+                    zip: '80014',
+                    title: 'Aurora nights are getting wild',
+                    body: 'Finally have the house to myself. Been edging for hours thinking about being used by someone local. Any takers in Aurora / 80014?',
+                    tags: ['#submissive', '#local', '#edging'],
+                    timestamp: Date.now() - 1000 * 60 * 25,
+                    likes: 23,
+                    likedBy: [],
+                    comments: [],
+                    media: null,
+                    userHash: 'CO88'
+                },
+                {
+                    id: 'p4',
+                    zip: '60601',
+                    title: 'Chicago loop after dark',
+                    body: 'Just finished a long day at the office. Now I need to unwind... hard. Anyone nearby want to help a girl relax?',
+                    tags: ['#office', '#stressrelief', '#chicago'],
+                    timestamp: Date.now() - 1000 * 60 * 200,
+                    likes: 61,
+                    likedBy: [],
+                    comments: [
+                        { id: 'c4', body: 'I work in the loop too. This is hot.', timestamp: Date.now() - 1000 * 60 * 150, user: 'LoopDaddy' }
+                    ],
+                    media: null,
+                    userHash: 'CHI4'
+                },
+                {
+                    id: 'p5',
+                    zip: '90210',
+                    title: 'Rodeo Drive fantasy',
+                    body: 'Wore the shortest dress shopping today. Could feel eyes on me the whole time. Came home dripping wet. Need to talk about it with someone who gets it.',
+                    tags: ['#public', '#tease', '#shopping'],
+                    timestamp: Date.now() - 1000 * 60 * 8,
+                    likes: 34,
+                    likedBy: [],
+                    comments: [],
+                    media: null,
+                    userHash: 'A3K9'
+                }
+            ];
+
+            posts = demoPosts;
+            savePosts();
+        }
+
+        // Update UI with current zip
+        function updateZipUI() {
+            const display = document.getElementById('current-zip-display');
+            const postDisplay = document.getElementById('post-zip-display');
+            const badge = document.getElementById('feed-zip-badge');
+            
+            if (currentZip) {
+                display.textContent = currentZip;
+                if (postDisplay) postDisplay.textContent = currentZip;
+                if (badge) badge.textContent = currentZip;
+            } else {
+                display.textContent = 'SET ZIP';
+                if (postDisplay) postDisplay.textContent = '—';
+                if (badge) badge.textContent = '—';
+            }
+            
+            // Update online count randomly for demo feel
+            const onlineEl = document.getElementById('online-count');
+            if (onlineEl && currentZip) {
+                const base = 40 + Math.floor(Math.random() * 120);
+                onlineEl.textContent = base;
+            }
+        }
+
+        // Set new zip code
+        function setNewZip() {
+            const input = document.getElementById('zip-input').value.trim();
+            
+            if (!/^\d{5}$/.test(input)) {
+                alert('Please enter a valid 5-digit US zip code.');
+                return;
+            }
+            
+            currentZip = input;
+            localStorage.setItem('zipanon_current_zip', currentZip);
+            
+            hideZipModal();
+            updateZipUI();
+            
+            // Refresh current view
+            if (currentTab === 'feed') {
+                renderFeed();
+            } else if (currentTab === 'activity') {
+                renderActivity();
+            } else if (currentTab === 'post') {
+                document.getElementById('post-zip-display').textContent = currentZip;
+            }
+            
+            // Show toast
+            showToast(`Zip code updated to ${currentZip}. Only local posts visible now.`);
+        }
+
+        function showZipModal() {
+            const modal = document.getElementById('zip-modal');
+            const input = document.getElementById('zip-input');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.value = currentZip || '';
+            input.focus();
+            input.select();
+        }
+
+        function hideZipModal() {
+            const modal = document.getElementById('zip-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Character count for textarea
+        function setupCharCount() {
+            const textarea = document.getElementById('post-body');
+            const countEl = document.getElementById('char-count');
+            
+            if (!textarea || !countEl) return;
+            
+            textarea.addEventListener('input', () => {
+                countEl.textContent = textarea.value.length;
+            });
+        }
+
+        // Handle media upload
+        function handleMediaUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file only.');
+                return;
+            }
+            
+            if (file.size > 4 * 1024 * 1024) {
+                alert('Image too large. Max 4MB for this demo.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                currentMediaBase64 = ev.target.result;
+                currentMediaType = file.type;
+                
+                const previewContainer = document.getElementById('media-preview');
+                const img = document.getElementById('preview-img');
+                const dropzone = document.getElementById('media-dropzone');
+                
+                img.src = currentMediaBase64;
+                previewContainer.classList.remove('hidden');
+                dropzone.classList.add('border-solid', 'border-rose-900');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeMedia() {
+            currentMediaBase64 = null;
+            currentMediaType = null;
+            
+            const previewContainer = document.getElementById('media-preview');
+            const dropzone = document.getElementById('media-dropzone');
+            
+            previewContainer.classList.add('hidden');
+            dropzone.classList.remove('border-solid', 'border-rose-900');
+            
+            document.getElementById('media-input').value = '';
+        }
+
+        // Tag handling
+        function addTag() {
+            const input = document.getElementById('tag-input');
+            const value = input.value.trim();
+            
+            if (!value) return;
+            
+            let tag = value.startsWith('#') ? value : '#' + value;
+            tag = tag.toLowerCase().replace(/\s+/g, '');
+            
+            if (selectedTags.includes(tag)) {
+                input.value = '';
+                return;
+            }
+            
+            selectedTags.push(tag);
+            renderSelectedTags();
+            input.value = '';
+        }
+
+        function quickAddTag(element) {
+            const tagText = element.textContent.trim();
+            if (!selectedTags.includes(tagText)) {
+                selectedTags.push(tagText);
+                renderSelectedTags();
+            }
+        }
+
+        function removeTag(tag) {
+            selectedTags = selectedTags.filter(t => t !== tag);
+            renderSelectedTags();
+        }
+
+        function renderSelectedTags() {
+            const container = document.getElementById('selected-tags');
+            container.innerHTML = '';
+            
+            selectedTags.forEach(tag => {
+                const el = document.createElement('div');
+                el.className = `tag flex items-center gap-x-1 px-3 py-1 text-xs cursor-pointer`;
+                el.innerHTML = `
+                    ${tag} 
+                    <span onclick="event.stopImmediatePropagation(); removeTag('${tag}')" class="ml-1 text-rose-400 hover:text-white">×</span>
+                `;
+                el.onclick = () => removeTag(tag);
+                container.appendChild(el);
+            });
+        }
+
+        // Submit new post
+        function submitPost(e) {
+            e.preventDefault();
+            
+            if (!currentZip) {
+                alert('Please set your zip code first.');
+                showZipModal();
+                return;
+            }
+            
+            const title = document.getElementById('post-title').value.trim();
+            const body = document.getElementById('post-body').value.trim();
+            
+            if (!title || !body) {
+                alert('Title and description are required.');
+                return;
+            }
+            
+            const newPost = {
+                id: 'p_' + Date.now(),
+                zip: currentZip,
+                title: title,
+                body: body,
+                tags: [...selectedTags],
+                timestamp: Date.now(),
+                likes: 0,
+                likedBy: [],
+                comments: [],
+                media: currentMediaBase64,
+                userHash: currentUserId.substring(5, 9).toUpperCase()
+            };
+            
+            posts.unshift(newPost);
+            savePosts();
+            
+            // Clear form
+            clearPostForm();
+            
+            // Switch to feed and show success
+            switchTab('feed');
+            renderFeed();
+            
+            showToast('Posted successfully! Only people in your zip can see it.');
+            
+            // Update activity if they check later
+            setTimeout(() => {
+                if (document.getElementById('content-activity').classList.contains('hidden') === false) {
+                    renderActivity();
+                }
+            }, 500);
+        }
+
+        function clearPostForm() {
+            document.getElementById('post-form').reset();
+            document.getElementById('char-count').textContent = '0';
+            selectedTags = [];
+            renderSelectedTags();
+            removeMedia();
+        }
+
+        // Render the main feed
+        function renderFeed(filteredPosts = null) {
+            const container = document.getElementById('feed-posts');
+            container.innerHTML = '';
+            
+            if (!currentZip) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-16 px-6">
+                        <i class="fa-solid fa-map-marker-alt text-6xl text-zinc-700 mb-4"></i>
+                        <h3 class="text-2xl font-semibold mb-2">Set your zip code to discover posts</h3>
+                        <p class="text-zinc-400 max-w-xs mx-auto">Posts are only visible to people in the exact same zip code for privacy and locality.</p>
+                        <button onclick="showZipModal()" class="mt-6 px-8 py-3 bg-rose-600 hover:bg-rose-700 rounded-2xl font-medium">Set Zip Code</button>
+                    </div>
+                `;
+                updateStats(0, 0, 0);
+                return;
+            }
+            
+            let toShow = filteredPosts || posts.filter(p => p.zip === currentZip);
+            
+            // Apply sort
+            const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'newest';
+            
+            if (sortMode === 'hottest') {
+                toShow.sort((a, b) => b.likes - a.likes);
+            } else if (sortMode === 'discussed') {
+                toShow.sort((a, b) => (b.comments ? b.comments.length : 0) - (a.comments ? a.comments.length : 0));
+            } else {
+                // newest
+                toShow.sort((a, b) => b.timestamp - a.timestamp);
+            }
+            
+            if (toShow.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-zinc-900 border border-zinc-800 rounded-3xl p-10 text-center">
+                        <i class="fa-solid fa-inbox text-5xl text-zinc-600 mb-4"></i>
+                        <h3 class="font-semibold text-xl">No posts yet in ${currentZip}</h3>
+                        <p class="text-zinc-400 mt-2 mb-5 max-w-xs mx-auto">Be the first to post something naughty and local.</p>
+                        <button onclick="switchTab('post')" class="px-6 py-2.5 bg-white text-zinc-900 font-semibold rounded-2xl text-sm">Create First Post</button>
+                    </div>
+                `;
+                updateStats(0, 0, 0);
+                return;
+            }
+            
+            // Update stats
+            const totalLikes = toShow.reduce((sum, p) => sum + p.likes, 0);
+            const userPostsCount = posts.filter(p => p.zip === currentZip && p.userHash === currentUserId.substring(5, 9).toUpperCase()).length;
+            
+            updateStats(toShow.length, totalLikes, userPostsCount);
+            
+            // Render cards
+            toShow.forEach(post => {
+                const card = createPostCard(post);
+                container.appendChild(card);
+            });
+        }
+
+        function updateStats(postCount, likes, userPosts) {
+            const countEl = document.getElementById('zip-post-count');
+            const likesEl = document.getElementById('total-likes');
+            const userEl = document.getElementById('user-post-count');
+            const activeEl = document.getElementById('active-now');
+            
+            if (countEl) countEl.textContent = postCount;
+            if (likesEl) likesEl.textContent = likes;
+            if (userEl) userEl.textContent = userPosts;
+            if (activeEl) activeEl.textContent = Math.floor(Math.random() * 30) + 12;
+        }
+
+        // Create a single post card element
+        function createPostCard(post) {
+            const div = document.createElement('div');
+            div.className = `post-card bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden flex flex-col`;
+            
+            const timeAgo = getTimeAgo(post.timestamp);
+            const commentCount = post.comments ? post.comments.length : 0;
+            const isLiked = post.likedBy && post.likedBy.includes(currentUserId);
+            
+            let mediaHTML = '';
+            if (post.media) {
+                mediaHTML = `
+                    <div class="relative">
+                        <img src="${post.media}" class="w-full aspect-video object-cover" alt="Post media">
+                        <div class="absolute top-3 right-3 nsfw-badge text-[9px] px-2 py-px">NSFW</div>
+                    </div>
+                `;
+            }
+            
+            const tagsHTML = post.tags && post.tags.length > 0 ? 
+                post.tags.map(tag => `<span class="tag">${tag}</span>`).join('') : '';
+            
+            div.innerHTML = `
+                <div class="px-5 pt-5 pb-4 flex-1 flex flex-col">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-x-3">
+                            <div class="anonymous-avatar w-9 h-9 rounded-2xl text-xs font-bold flex-shrink-0">${post.userHash}</div>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm flex items-center gap-x-1.5">
+                                    Anonymous <span class="font-mono text-[10px] text-zinc-500">#${post.userHash}</span>
+                                </div>
+                                <div class="text-[10px] text-zinc-500">${timeAgo} • ${post.zip}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="nsfw-badge text-[9px] px-2 py-0.5 self-start">NSFW</div>
+                    </div>
+                    
+                    <h3 class="font-bold text-[17px] leading-tight mb-3 line-clamp-2">${post.title}</h3>
+                    
+                    ${mediaHTML}
+                    
+                    <p class="text-sm text-zinc-300 line-clamp-3 mb-4 flex-1">${post.body}</p>
+                    
+                    <div class="flex flex-wrap gap-1.5 mb-4">
+                        ${tagsHTML}
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="flex items-center justify-between pt-4 border-t border-zinc-700 mt-auto">
+                        <div class="flex items-center gap-x-4 text-sm">
+                            <button onclick="event.stopImmediatePropagation(); likePost('${post.id}', this)" class="flex items-center gap-x-1.5 transition-colors ${isLiked ? 'text-rose-500' : 'text-zinc-400 hover:text-rose-400'}">
+                                <i class="fa-solid fa-heart ${isLiked ? '' : ''}"></i>
+                                <span class="font-mono text-xs">${post.likes}</span>
+                            </button>
+                            
+                            <button onclick="event.stopImmediatePropagation(); openPostModal('${post.id}')" class="flex items-center gap-x-1.5 text-zinc-400 hover:text-white transition-colors">
+                                <i class="fa-solid fa-comment"></i>
+                                <span class="font-mono text-xs">${commentCount}</span>
+                            </button>
+                        </div>
+                        
+                        <button onclick="event.stopImmediatePropagation(); openPostModal('${post.id}')" 
+                                class="text-xs px-4 py-1.5 bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-950 transition-colors rounded-2xl flex items-center gap-x-1">
+                            <span>View</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Click whole card to open modal (except action buttons)
+            div.onclick = () => openPostModal(post.id);
+            
+            return div;
+        }
+
+        function getTimeAgo(timestamp) {
+            const seconds = Math.floor((Date.now() - timestamp) / 1000);
+            if (seconds < 60) return 'just now';
+            if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+            return Math.floor(seconds / 86400) + 'd ago';
+        }
+
+        // Like a post
+        function likePost(postId, element) {
+            event.stopImmediatePropagation();
+            
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            const userIndex = post.likedBy ? post.likedBy.indexOf(currentUserId) : -1;
+            
+            if (userIndex === -1) {
+                // Like
+                post.likes = (post.likes || 0) + 1;
+                if (!post.likedBy) post.likedBy = [];
+                post.likedBy.push(currentUserId);
+                if (element) element.classList.add('text-rose-500');
+            } else {
+                // Unlike
+                post.likes = Math.max(0, post.likes - 1);
+                post.likedBy.splice(userIndex, 1);
+                if (element) element.classList.remove('text-rose-500');
+            }
+            
+            savePosts();
+            
+            // Update the number in the element
+            const countSpan = element ? element.querySelector('span') : null;
+            if (countSpan) countSpan.textContent = post.likes;
+            
+            // If modal is open for this post, update it too
+            if (currentPostIdForModal === postId) {
+                const modalLikes = document.getElementById('modal-likes');
+                if (modalLikes) modalLikes.textContent = post.likes;
+            }
+            
+            // Re-render feed to keep consistent (optional for performance)
+            setTimeout(() => {
+                if (currentTab === 'feed') renderFeed();
+            }, 300);
+        }
+
+        // Open detailed post modal
+        function openPostModal(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            currentPostIdForModal = postId;
+            
+            // Populate modal
+            document.getElementById('modal-avatar').textContent = post.userHash;
+            document.getElementById('modal-username').innerHTML = `Anonymous <span class="font-mono text-xs text-zinc-500">#${post.userHash}</span>`;
+            document.getElementById('modal-zip').innerHTML = `<i class="fa-solid fa-map-marker-alt mr-1 text-rose-400"></i> ${post.zip}`;
+            document.getElementById('modal-time').textContent = getTimeAgo(post.timestamp);
+            document.getElementById('modal-title').textContent = post.title;
+            document.getElementById('modal-body').innerHTML = post.body.replace(/\n/g, '<br>');
+            document.getElementById('modal-likes').textContent = post.likes || 0;
+            document.getElementById('modal-comment-count').textContent = post.comments ? post.comments.length : 0;
+            document.getElementById('modal-comment-count-2').textContent = `(${post.comments ? post.comments.length : 0})`;
+            
+            // Media
+            const mediaContainer = document.getElementById('modal-media');
+            if (post.media) {
+                mediaContainer.innerHTML = `<img src="${post.media}" class="w-full rounded-2xl" alt="Post image">`;
+                mediaContainer.classList.remove('hidden');
+            } else {
+                mediaContainer.classList.add('hidden');
+                mediaContainer.innerHTML = '';
+            }
+            
+            // Tags
+            const tagsContainer = document.getElementById('modal-tags');
+            tagsContainer.innerHTML = '';
+            if (post.tags && post.tags.length) {
+                post.tags.forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = 'tag px-3 py-px text-xs';
+                    span.textContent = tag;
+                    tagsContainer.appendChild(span);
+                });
+            }
+            
+            // Comments
+            renderModalComments(post);
+            
+            // Show modal
+            const modal = document.getElementById('post-modal');
+            modal.style.display = 'flex';
+            modal.classList.remove('hidden');
+        }
+
+        function renderModalComments(post) {
+            const container = document.getElementById('modal-comments-list');
+            container.innerHTML = '';
+            
+            if (!post.comments || post.comments.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-sm text-zinc-400">No comments yet. Be the first to reply anonymously.</div>`;
+                return;
+            }
+            
+            post.comments.forEach(comment => {
+                const el = document.createElement('div');
+                el.className = `bg-zinc-950 border border-zinc-700 rounded-2xl p-4`;
+                el.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="font-medium text-sm flex items-center gap-x-2">
+                            <span class="anonymous-avatar w-6 h-6 text-[10px] rounded-xl">${comment.user ? comment.user.substring(0,2).toUpperCase() : 'AN'}</span>
+                            <span>${comment.user || 'Anonymous'}</span>
+                        </div>
+                        <div class="text-[10px] text-zinc-500">${getTimeAgo(comment.timestamp)}</div>
+                    </div>
+                    <div class="mt-2 text-sm text-zinc-200">${comment.body}</div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        function likeFromModal() {
+            if (!currentPostIdForModal) return;
+            const post = posts.find(p => p.id === currentPostIdForModal);
+            if (!post) return;
+            
+            const heart = document.getElementById('modal-heart');
+            const likesEl = document.getElementById('modal-likes');
+            
+            const userIndex = post.likedBy ? post.likedBy.indexOf(currentUserId) : -1;
+            
+            if (userIndex === -1) {
+                post.likes = (post.likes || 0) + 1;
+                if (!post.likedBy) post.likedBy = [];
+                post.likedBy.push(currentUserId);
+                heart.classList.add('text-rose-500');
+            } else {
+                post.likes = Math.max(0, post.likes - 1);
+                post.likedBy.splice(userIndex, 1);
+                heart.classList.remove('text-rose-500');
+            }
+            
+            likesEl.textContent = post.likes;
+            savePosts();
+            
+            // Update feed if visible
+            setTimeout(() => {
+                if (currentTab === 'feed') renderFeed();
+            }, 200);
+        }
+
+        function submitCommentFromModal() {
+            if (!currentPostIdForModal) return;
+            
+            const input = document.getElementById('modal-comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const post = posts.find(p => p.id === currentPostIdForModal);
+            if (!post) return;
+            
+            if (!post.comments) post.comments = [];
+            
+            post.comments.unshift({
+                id: 'c_' + Date.now(),
+                body: text,
+                timestamp: Date.now(),
+                user: 'Anon_' + currentUserId.substring(5, 8)
+            });
+            
+            savePosts();
+            input.value = '';
+            
+            // Re-render comments and counts
+            renderModalComments(post);
+            document.getElementById('modal-comment-count').textContent = post.comments.length;
+            document.getElementById('modal-comment-count-2').textContent = `(${post.comments.length})`;
+            
+            // Update feed card if open
+            setTimeout(() => {
+                if (currentTab === 'feed') renderFeed();
+            }, 150);
+        }
+
+        function reportPostFromModal() {
+            if (!currentPostIdForModal) return;
+            
+            if (confirm('Report this post for review? (Demo: This will flag it locally)')) {
+                const post = posts.find(p => p.id === currentPostIdForModal);
+                if (post) {
+                    post.reported = true;
+                    savePosts();
+                    showToast('Thank you. Post has been flagged for moderation review.');
+                    closePostModal();
+                    
+                    setTimeout(() => {
+                        if (currentTab === 'feed') renderFeed();
+                    }, 400);
+                }
+            }
+        }
+
+        function closePostModal() {
+            const modal = document.getElementById('post-modal');
+            modal.style.display = 'none';
+            modal.classList.add('hidden');
+            currentPostIdForModal = null;
+        }
+
+        // Switch between tabs
+        function switchTab(tab) {
+            // Hide all content
+            document.querySelectorAll('[id^="content-"]').forEach(el => el.classList.add('hidden'));
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                el.classList.remove('nav-active', 'text-white', 'border-b-2', 'border-rose-600');
+                el.classList.add('text-zinc-400');
+            });
+            
+            // Activate selected
+            const activeTab = document.getElementById('tab-' + tab);
+            if (activeTab) {
+                activeTab.classList.add('nav-active', 'text-white', 'border-b-2', 'border-rose-600');
+                activeTab.classList.remove('text-zinc-400');
+            }
+            
+            // Show content
+            const content = document.getElementById('content-' + tab);
+            if (content) content.classList.remove('hidden');
+            
+            currentTab = tab;
+            
+            // Load specific content
+            if (tab === 'feed') {
+                renderFeed();
+            } else if (tab === 'activity') {
+                renderActivity();
+            } else if (tab === 'post') {
+                const postZip = document.getElementById('post-zip-display');
+                if (postZip) postZip.textContent = currentZip || 'SET ZIP FIRST';
+                if (!currentZip) {
+                    setTimeout(() => showZipModal(), 600);
+                }
+            } else if (tab === 'search') {
+                document.getElementById('search-input').focus();
+            } else if (tab === 'premium') {
+                // Premium tab is static demo
+            }
+        }
+
+        // Render My Activity tab
+        function renderActivity() {
+            if (!currentZip) {
+                document.getElementById('user-posts-list').innerHTML = `<p class="text-zinc-400">Set your zip code to see your activity.</p>`;
+                return;
+            }
+            
+            const userPosts = posts.filter(p => p.zip === currentZip && p.userHash === currentUserId.substring(5, 9).toUpperCase());
+            
+            // Stats
+            document.getElementById('activity-post-count').textContent = userPosts.length;
+            
+            let totalLikes = 0;
+            let totalComments = 0;
+            userPosts.forEach(p => {
+                totalLikes += p.likes || 0;
+                totalComments += p.comments ? p.comments.length : 0;
+            });
+            
+            document.getElementById('activity-likes-received').textContent = totalLikes;
+            document.getElementById('activity-comments-made').textContent = totalComments; // Simplified, actually comments received
+            
+            // List of user's posts
+            const listContainer = document.getElementById('user-posts-list');
+            listContainer.innerHTML = '';
+            
+            if (userPosts.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-zinc-900 border border-zinc-700 rounded-3xl p-8 text-center">
+                        <p class="text-zinc-400">You haven't posted anything in ${currentZip} yet.</p>
+                        <button onclick="switchTab('post')" class="mt-4 px-5 py-2 bg-rose-600 rounded-2xl text-sm font-medium">Create your first post</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            userPosts.sort((a, b) => b.timestamp - a.timestamp).forEach(post => {
+                const el = document.createElement('div');
+                el.className = 'bg-zinc-900 border border-zinc-700 rounded-3xl p-5 flex gap-4 cursor-pointer hover:border-zinc-600 transition-colors';
+                el.onclick = () => openPostModal(post.id);
+                
+                el.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <div class="font-semibold">${post.title}</div>
+                            <div class="text-xs text-zinc-500 whitespace-nowrap">${getTimeAgo(post.timestamp)}</div>
+                        </div>
+                        <div class="text-sm text-zinc-400 line-clamp-1 mt-1">${post.body}</div>
+                        
+                        <div class="flex items-center gap-x-4 mt-3 text-xs">
+                            <div class="flex items-center gap-x-1 text-rose-400">
+                                <i class="fa-solid fa-heart"></i> <span>${post.likes || 0}</span>
+                            </div>
+                            <div class="flex items-center gap-x-1 text-zinc-400">
+                                <i class="fa-solid fa-comment"></i> <span>${post.comments ? post.comments.length : 0}</span>
+                            </div>
+                            ${post.reported ? `<span class="text-rose-500 text-xs">• REPORTED</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(el);
+            });
+        }
+
+        // Search functionality
+        function performSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const resultsContainer = document.getElementById('search-results');
+            resultsContainer.innerHTML = '';
+            
+            if (!currentZip) {
+                resultsContainer.innerHTML = `<p class="text-center text-zinc-400 py-8">Set your zip code first.</p>`;
+                return;
+            }
+            
+            if (!query) {
+                resultsContainer.innerHTML = `<p class="text-center text-zinc-400 py-8">Enter a search term.</p>`;
+                return;
+            }
+            
+            const localPosts = posts.filter(p => p.zip === currentZip);
+            const matches = localPosts.filter(p => 
+                p.title.toLowerCase().includes(query) || 
+                p.body.toLowerCase().includes(query) ||
+                (p.tags && p.tags.some(t => t.toLowerCase().includes(query)))
+            );
+            
+            if (matches.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="text-center py-10">
+                        <i class="fa-solid fa-search text-4xl text-zinc-600 mb-3"></i>
+                        <p>No results for "<strong>${query}</strong>" in ${currentZip}.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            matches.forEach(post => {
+                const card = createPostCard(post);
+                // Make it slightly different style for search
+                card.style.borderColor = '#3f3f46';
+                resultsContainer.appendChild(card);
+            });
+        }
+
+        function refreshFeed() {
+            renderFeed();
+            showToast('Feed refreshed');
+        }
+
+        function loadMorePosts() {
+            // In this demo just re-render (could implement pagination)
+            const container = document.getElementById('feed-posts');
+            container.style.opacity = '0.6';
+            setTimeout(() => {
+                renderFeed();
+                container.style.opacity = '1';
+            }, 300);
+        }
+
+        // Simple toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-800 border border-zinc-600 text-sm px-6 py-3 rounded-2xl flex items-center gap-x-2 shadow-xl z-[200]`;
+            toast.innerHTML = `
+                <i class="fa-solid fa-check-circle text-emerald-400"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease';
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // Premium subscription demo
+        function subscribe(tier) {
+            const prices = { 'Pro': '$9.99', 'VIP': '$24.99' };
+            alert(`Thank you! Subscribing to ${tier} at ${prices[tier]} / month.\n\n(In a real app this would connect to Stripe/PayPal with anonymous billing. Your support funds moderation, servers, and new features.)`);
+            showToast(`🎉 Welcome to ${tier}! Perks activated for this demo session.`);
+        }
+
+        // Update user avatar display
+        function updateUserAvatar() {
+            const avatar = document.getElementById('user-avatar');
+            if (avatar && currentUserId) {
+                avatar.textContent = currentUserId.substring(5, 7).toUpperCase();
+            }
+        }
+
+        // Main initialization
+        function initializeApp() {
+            initTailwind();
+            loadState();
+            seedDemoData();
+            
+            // Set default zip if none (for demo convenience - Aurora-ish)
+            if (!currentZip) {
+                currentZip = '80014'; // Aurora, CO area
+                localStorage.setItem('zipanon_current_zip', currentZip);
+            }
+            
+            updateZipUI();
+            updateUserAvatar();
+            setupCharCount();
+            
+            // Initial render
+            renderFeed();
+            
+            // Random online count fluctuation
+            setInterval(() => {
+                const el = document.getElementById('online-count');
+                if (el && currentZip && !document.getElementById('age-gate').classList.contains('hidden') === false) {
+                    let num = parseInt(el.textContent) || 80;
+                    num = Math.max(35, num + (Math.random() > 0.5 ? 1 : -1));
+                    el.textContent = num;
+                }
+            }, 22000);
+            
+            // Keyboard shortcuts hint
+            console.log('%c[ZipAnon] Demo initialized. Try changing zip or posting explicit content.', 'color:#666');
+            
+            // Show main app
+            document.getElementById('main-app').classList.remove('hidden');
+            
+            // Auto focus zip if first time (but age gate handles first interaction)
+        }
+
+        // Enter platform after age gate
+        function enterPlatform() {
+            document.getElementById('age-gate').style.transition = 'opacity 0.25s ease';
+            document.getElementById('age-gate').style.opacity = '0';
+            
+            setTimeout(() => {
+                document.getElementById('age-gate').classList.add('hidden');
+                document.getElementById('age-gate').style.opacity = '1';
+                
+                // Initialize everything
+                initializeApp();
+                
+                // Optional: show a welcome toast
+                setTimeout(() => {
+                    showToast('Welcome to ZipAnon. All content is local to your zip only.');
+                }, 1200);
+            }, 280);
+        }
+
+        // Boot the page
+        window.onload = function() {
+            // Everything starts after age confirmation
+            // The age gate is shown by default
+        };
+
+        // Bonus: Allow pressing Enter in zip input
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const zipModal = document.getElementById('zip-modal');
+                if (!zipModal.classList.contains('hidden') && zipModal.classList.contains('flex')) {
+                    setNewZip();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
